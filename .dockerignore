@@ -1,0 +1,15 @@
+# Root .dockerignore — applies to docker build at repo root
+.git
+.github
+*.md
+docs/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+trivy-results.sarif
+semgrep-results.json
