@@ -21,6 +21,8 @@ dist/
 build/
 .eggs/
 venv/
+venv_test/
+*.db
 .venv/
 env/
 .Python

@@ -1,15 +1,21 @@
 """
-CodeReview AI — FastAPI Backend (Member 2 stub + Member 4 health check)
-Member 4 is responsible for the /health endpoint.
-All other routes are stubs for Member 2 to implement.
+CodeReview AI — FastAPI Backend (Member 2 implementation + Member 4 health check)
 """
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import os
 
+from app.core.config import settings
+from app.db.database import engine
+from app.db import models
+from app.routers import auth, projects, reviews, dashboard
+
+# Fallback: Auto-create tables if Alembic wasn't run
+models.Base.metadata.create_all(bind=engine)
+
 app = FastAPI(
-    title="CodeReview AI API",
+    title=settings.PROJECT_NAME,
     description="AI-Powered Automated Code Review Platform",
     version="1.0.0",
 )
@@ -17,11 +23,9 @@ app = FastAPI(
 # ---------------------------------------------------------------------------
 # CORS — allow the frontend origin (configured via env)
 # ---------------------------------------------------------------------------
-FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_ORIGIN, "http://localhost:3000"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -30,57 +34,17 @@ app.add_middleware(
 # ---------------------------------------------------------------------------
 # Health Check — Member 4 responsibility
 # ---------------------------------------------------------------------------
-
 @app.get("/health", tags=["Health"])
 def health_check():
     """
     Health check endpoint used by Docker, CI pipeline, and load balancers.
-    Returns a simple JSON response indicating the service is running.
     """
     return {"status": "healthy", "service": "codereview-ai-backend"}
 
-
 # ---------------------------------------------------------------------------
-# API Routes — Member 2 responsibility (stubs included so Docker/CI can build)
+# API Routes — Member 2 implementation
 # ---------------------------------------------------------------------------
-
-@app.post("/api/auth/register", tags=["Auth"])
-def register():
-    """Register a new user account."""
-    return {"message": "Not yet implemented — Member 2"}
-
-
-@app.post("/api/auth/login", tags=["Auth"])
-def login():
-    """Authenticate user credentials and return JWT."""
-    return {"message": "Not yet implemented — Member 2"}
-
-
-@app.get("/api/auth/me", tags=["Auth"])
-def me():
-    """Return currently authenticated user profile."""
-    return {"message": "Not yet implemented — Member 2"}
-
-
-@app.post("/api/reviews", tags=["Reviews"])
-def create_review():
-    """Submit code for AI review."""
-    return {"message": "Not yet implemented — Member 2/3"}
-
-
-@app.get("/api/reviews", tags=["Reviews"])
-def list_reviews():
-    """List review history."""
-    return {"message": "Not yet implemented — Member 2"}
-
-
-@app.get("/api/reviews/{review_id}", tags=["Reviews"])
-def get_review(review_id: str):
-    """Get a specific review by ID."""
-    return {"message": "Not yet implemented — Member 2"}
-
-
-@app.get("/api/dashboard", tags=["Dashboard"])
-def get_dashboard():
-    """Return aggregated quality stats."""
-    return {"message": "Not yet implemented — Member 2"}
+app.include_router(auth.router, prefix=f"{settings.API_V1_STR}/auth", tags=["Auth"])
+app.include_router(projects.router, prefix=f"{settings.API_V1_STR}/projects", tags=["Projects"])
+app.include_router(reviews.router, prefix=f"{settings.API_V1_STR}/reviews", tags=["Reviews"])
+app.include_router(dashboard.router, prefix=f"{settings.API_V1_STR}/dashboard", tags=["Dashboard"])
