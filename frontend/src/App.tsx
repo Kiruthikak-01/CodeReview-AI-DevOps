@@ -10,6 +10,17 @@ import NewReview from './pages/NewReview';
 import ReviewResult from './pages/ReviewResult';
 import ReviewHistory from './pages/ReviewHistory';
 import NotFound from './pages/NotFound';
+import {
+  SecurityPosturePage,
+  PipelinesPage,
+  DeploymentsPage,
+  ObservabilityPage,
+  QualityIntelligencePage,
+  ArtifactsPage,
+  ProjectsPage,
+  SettingsPage,
+  AccountPage,
+} from './pages/DevSecOpsPages';
 
 function ProtectedRoute({ children }: { children: JSX.Element }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -74,6 +85,78 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <ReviewHistory />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/security"
+        element={
+          <ProtectedRoute>
+            <SecurityPosturePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/pipelines"
+        element={
+          <ProtectedRoute>
+            <PipelinesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/deployments"
+        element={
+          <ProtectedRoute>
+            <DeploymentsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/observability"
+        element={
+          <ProtectedRoute>
+            <ObservabilityPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/quality"
+        element={
+          <ProtectedRoute>
+            <QualityIntelligencePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/artifacts"
+        element={
+          <ProtectedRoute>
+            <ArtifactsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/projects"
+        element={
+          <ProtectedRoute>
+            <ProjectsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/account"
+        element={
+          <ProtectedRoute>
+            <AccountPage />
           </ProtectedRoute>
         }
       />

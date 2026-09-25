@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class ReviewIssueResponse(BaseModel):
     id: str
@@ -14,10 +14,7 @@ class ReviewIssueResponse(BaseModel):
     file: Optional[str] = None
     line: Optional[int] = None
 
-    class Config:
-        from_attributes = True
-        # For mapping from DB model to Pydantic if field names differ
-        populate_by_name = True
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
 class CategoryScores(BaseModel):
     security: float
@@ -45,8 +42,7 @@ class ReviewResponse(BaseModel):
     issues: List[ReviewIssueResponse]
     summary: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class SubmissionPayload(BaseModel):
     filename: Optional[str] = "source_code.py"

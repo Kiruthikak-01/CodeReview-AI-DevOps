@@ -1,0 +1,53 @@
+# =============================================================================
+# Prometheus Configuration
+# CodeReview AI — Member 4: DevOps & Cloud
+# =============================================================================
+
+global:
+  scrape_interval: 15s        # default scrape frequency
+  evaluation_interval: 15s    # rule evaluation frequency
+  scrape_timeout: 10s
+
+alerting:
+  alertmanagers: []           # no alertmanager in this demo setup
+
+rule_files: []                # alert rules can be added here
+
+scrape_configs:
+
+  # ── Prometheus self-monitoring ─────────────────────────────────────────────
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          service: prometheus
+
+  # ── FastAPI Backend ────────────────────────────────────────────────────────
+  # Uses /metrics endpoint exposed by prometheus-fastapi-instrumentator
+  - job_name: codereview-backend
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["backend:8000"]
+        labels:
+          service: backend
+          component: api
+    metrics_path: /metrics
+
+  # ── AI Engine ─────────────────────────────────────────────────────────────
+  - job_name: codereview-ai-engine
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["ai-engine:8001"]
+        labels:
+          service: ai-engine
+          component: analysis
+    metrics_path: /metrics
+
+  # ── PostgreSQL via cAdvisor/container metrics ──────────────────────────────
+  # Docker host metrics via host.docker.internal (requires host networking)
+  # Enable if cadvisor is added to compose
+  # - job_name: cadvisor
+  #   static_configs:
+  #     - targets: ["cadvisor:8080"]
+  #       labels:
+  #         service: containers

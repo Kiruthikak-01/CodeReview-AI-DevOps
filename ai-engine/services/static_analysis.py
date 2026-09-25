@@ -2,10 +2,10 @@ import re
 from typing import List, Dict, Any
 
 def run_analysis(source_code: str, language: str) -> List[Dict[str, Any]]:
-    \"\"\"
+    """
     Run deterministic static-analysis tools.
     Collect relevant findings such as file, line, rule, severity, and message.
-    \"\"\"
+    """
     findings = []
     lines = source_code.split('\\n')
     

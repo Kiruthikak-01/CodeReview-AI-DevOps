@@ -1,11 +1,14 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, String, Text, Integer, ForeignKey, DateTime, Float, Enum as SQLAlchemyEnum
 from sqlalchemy.orm import relationship
 from app.db.database import Base
 
 def generate_uuid():
     return str(uuid.uuid4())
+
+def utc_now():
+    return datetime.now(timezone.utc)
 
 class User(Base):
     __tablename__ = "users"
@@ -15,8 +18,8 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     role = Column(String, default="Developer")
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     projects = relationship("Project", back_populates="owner", cascade="all, delete-orphan")
 
@@ -27,8 +30,8 @@ class Project(Base):
     name = Column(String, nullable=False)
     description = Column(String, nullable=True)
     owner_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     owner = relationship("User", back_populates="projects")
     submissions = relationship("Submission", back_populates="project", cascade="all, delete-orphan")
@@ -43,7 +46,7 @@ class Submission(Base):
     description = Column(String, nullable=True)
     language = Column(String, nullable=False)
     version = Column(Integer, default=1)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     project = relationship("Project", back_populates="submissions")
     review = relationship("Review", back_populates="submission", uselist=False, cascade="all, delete-orphan")
@@ -63,7 +66,7 @@ class Review(Base):
     maintainability_score = Column(Float, nullable=True)
     code_style_score = Column(Float, nullable=True)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
     completed_at = Column(DateTime, nullable=True)
 
     submission = relationship("Submission", back_populates="review")
@@ -87,6 +90,6 @@ class Issue(Base):
     recommendation = Column(Text, nullable=False) # Frontend: suggestion
     suggested_fix_snippet = Column(Text, nullable=True)
     
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     review = relationship("Review", back_populates="issues")

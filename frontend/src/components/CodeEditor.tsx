@@ -3,7 +3,8 @@ import { STARTER_CODE_TEMPLATES } from '../services/mockData';
 import { Code2, Play } from 'lucide-react';
 
 interface CodeEditorProps {
-  code: string;
+  code?: string;
+  value?: string;
   onChange: (value: string) => void;
   language: string;
   height?: string;
@@ -12,11 +13,13 @@ interface CodeEditorProps {
 
 export function CodeEditor({
   code,
+  value,
   onChange,
   language,
   height = '420px',
   readOnly = false,
 }: CodeEditorProps) {
+  const currentCode = code !== undefined ? code : (value || '');
   const handleEditorMount: OnMount = (editor) => {
     editor.focus();
   };
@@ -70,7 +73,7 @@ export function CodeEditor({
         <Editor
           height="100%"
           language={getMonacoLanguage(language)}
-          value={code}
+          value={currentCode}
           theme="vs-dark"
           onChange={(value) => onChange(value || '')}
           onMount={handleEditorMount}

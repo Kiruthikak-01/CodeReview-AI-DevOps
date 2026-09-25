@@ -3,11 +3,11 @@ import json
 from typing import Dict, Any, List
 
 def review_code(source_code: str, language: str, static_findings: List[Dict[str, Any]]) -> Dict[str, Any]:
-    \"\"\"
+    """
     Sends code context and findings to the AI review layer.
     Asks the model for explanation, impact, remediation, and corrected snippet.
     Validates and normalizes the AI response.
-    \"\"\"
+    """
     
     # In a real implementation, you would use openai or another LLM provider
     # client = openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
@@ -67,8 +67,8 @@ def review_code(source_code: str, language: str, static_findings: List[Dict[str,
     }
 
 def construct_prompt(source_code: str, language: str, static_findings: List[Dict[str, Any]]) -> str:
-    \"\"\"Helper function to construct the LLM prompt.\"\"\"
-    prompt = f"Analyze the following {language} code.\\n"
+    """Helper function to construct the LLM prompt."""
+    prompt = f"Analyze the following {language} code.\n"
     prompt += "Source Code:\\n```\\n" + source_code + "\\n```\\n"
     if static_findings:
         prompt += "Static Analysis Findings:\\n" + json.dumps(static_findings, indent=2) + "\\n"
